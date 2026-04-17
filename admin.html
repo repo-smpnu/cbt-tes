@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CBT Seleksi | Admin Dashboard</title>
+    <meta name="description" content="Dashboard admin CBT Seleksi SMP NU Assalafie Unggulan"/>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="js/tailwind-config.js"></script>
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .primary-gradient {
+            background: linear-gradient(135deg, #00450d 0%, #1b5e20 100%);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #eceef0 25%, #f2f4f6 50%, #eceef0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 0.25rem;
+        }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #c0c9bb; border-radius: 999px; }
+    </style>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231b5e20'/><text y='.9em' font-size='70' x='15' fill='white'>📖</text></svg>"/>
+    <link rel="manifest" href="manifest.json"/>
+    <meta name="theme-color" content="#1b5e20"/>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+
+<!-- Login Modal -->
+<div id="loginModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-surface">
+    <div class="w-full max-w-sm bg-surface-container-lowest rounded-xl shadow-xl p-8">
+        <div class="text-center mb-8">
+            <div class="w-14 h-14 bg-primary-container rounded-xl mx-auto mb-4 flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container text-3xl" style="font-variation-settings: 'FILL' 1;">admin_panel_settings</span>
+            </div>
+            <h2 class="font-headline font-bold text-xl text-on-surface">Admin Dashboard</h2>
+            <p class="text-on-surface-variant text-sm mt-1">Masukkan password admin</p>
+        </div>
+        <form id="adminLoginForm">
+            <div class="relative group mb-4">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <span class="material-symbols-outlined text-outline-variant group-focus-within:text-primary transition-colors">lock</span>
+                </div>
+                <input id="adminPassword" class="w-full h-14 pl-12 pr-4 bg-surface-container-low border-none rounded-md text-on-surface placeholder:text-outline/50 focus:ring-2 focus:ring-primary" type="password" placeholder="Password admin" required autofocus/>
+            </div>
+            <div id="loginError" class="hidden mb-4 p-3 bg-error-container text-on-error-container text-sm rounded-lg flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">error</span>
+                <span>Password salah</span>
+            </div>
+            <button type="submit" class="w-full py-3 primary-gradient text-on-primary rounded-md font-bold hover:opacity-90 transition-all">Masuk</button>
+        </form>
+        <a href="index.html" class="block text-center mt-4 text-sm text-primary font-semibold hover:underline">← Kembali ke Login</a>
+    </div>
+</div>
+
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0_12px_40px_rgba(25,28,30,0.06)] h-16">
+    <div class="flex justify-between items-center h-16 px-4 md:px-8 max-w-[1440px] mx-auto">
+        <div class="flex items-center gap-4">
+            <button id="mobileSideToggle" class="lg:hidden p-2 hover:bg-emerald-50/50 rounded-lg">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <span class="text-lg md:text-xl font-bold text-emerald-900 font-headline">CBT Seleksi</span>
+        </div>
+        <div class="flex items-center gap-2 md:gap-6">
+            <span id="lastUpdated" class="hidden md:inline text-xs text-on-surface-variant">Memuat...</span>
+            <button id="refreshBtn" class="p-2 text-slate-500 hover:bg-emerald-50/50 rounded-lg transition-all" title="Refresh">
+                <span class="material-symbols-outlined">refresh</span>
+            </button>
+            <button id="logoutBtn" class="p-2 text-error hover:bg-error-container/20 rounded-lg transition-all" title="Logout">
+                <span class="material-symbols-outlined">logout</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- SideNavBar -->
+<div id="sidebarOverlay" class="hidden fixed inset-0 bg-black/30 backdrop-blur-sm z-30 lg:hidden"></div>
+<aside id="adminSidebar" class="h-screen w-64 fixed left-0 top-0 bg-slate-50 flex flex-col py-6 px-4 gap-2 pt-20 border-r border-slate-200/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-40">
+    <div class="mb-8 px-2">
+        <h2 class="text-lg font-black text-emerald-900 font-headline uppercase tracking-tighter">Admin Portal</h2>
+        <p class="text-xs text-on-surface-variant font-label">SMP NU Assalafie Unggulan</p>
+    </div>
+    <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-3 py-3 px-4 bg-emerald-100/50 text-emerald-900 font-bold rounded-xl" href="#">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-headline text-sm tracking-wide">Overview</span>
+        </a>
+        <a class="flex items-center gap-3 py-3 px-4 text-slate-600 hover:bg-slate-200/50 hover:translate-x-1 rounded-xl transition-all duration-200 ease-out" href="#" id="navSettings">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="font-headline text-sm tracking-wide">Pengaturan Ujian</span>
+        </a>
+    </nav>
+    <div class="mt-auto space-y-4">
+        <div class="pt-4 border-t border-slate-200/50 space-y-1">
+            <a class="flex items-center gap-3 py-2 px-4 text-slate-600 hover:bg-slate-200/50 rounded-xl transition-colors" href="index.html">
+                <span class="material-symbols-outlined">home</span>
+                <span class="text-sm">Halaman Utama</span>
+            </a>
+            <button id="sideLogout" class="flex items-center gap-3 py-2 px-4 text-error hover:bg-error-container/20 rounded-xl transition-colors w-full">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="text-sm">Keluar</span>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<main id="mainContent" class="lg:ml-64 pt-24 px-4 md:px-8 pb-12 max-w-[1440px]">
+    <!-- Header -->
+    <div class="mb-8 md:mb-10">
+        <h1 class="text-2xl md:text-3xl font-extrabold text-on-surface font-headline tracking-tight mb-2">Dashboard Ujian</h1>
+        <p id="subTitle" class="text-on-surface-variant">Statistik hasil ujian seleksi masuk.</p>
+    </div>
+
+    <!-- Settings Panel (hidden by default) -->
+    <div id="settingsPanel" class="hidden mb-8 bg-surface-container-lowest p-6 md:p-8 rounded-xl shadow-sm animate-fadeIn">
+        <h3 class="font-headline font-bold text-lg mb-4 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">settings</span>
+            Pengaturan Ujian
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-on-surface-variant mb-2">Durasi Ujian (menit)</label>
+                <div class="flex items-center gap-3">
+                    <input id="durasiInput" type="number" min="5" max="300" value="60"
+                        class="w-32 h-12 px-4 bg-surface-container-low border-none rounded-md text-on-surface focus:ring-2 focus:ring-primary"/>
+                    <button id="saveDurasiBtn" class="h-12 px-6 primary-gradient text-on-primary rounded-md font-semibold text-sm hover:opacity-90 transition-all">Simpan</button>
+                </div>
+                <p id="durasiStatus" class="text-xs text-on-surface-variant mt-2"></p>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-on-surface-variant mb-2">Password Admin</label>
+                <div class="flex items-center gap-3">
+                    <input id="newPasswordInput" type="password" placeholder="Password baru"
+                        class="w-48 h-12 px-4 bg-surface-container-low border-none rounded-md text-on-surface focus:ring-2 focus:ring-primary placeholder:text-outline/50"/>
+                    <button id="savePasswordBtn" class="h-12 px-6 bg-surface-container-highest text-on-surface rounded-md font-semibold text-sm hover:bg-surface-variant transition-all">Ubah</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-10">
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-transparent shadow-sm relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+            <div class="flex flex-col gap-1 relative z-10">
+                <span class="text-on-surface-variant font-medium text-sm">Total Peserta</span>
+                <span id="totalPeserta" class="text-3xl md:text-4xl font-bold text-on-surface font-headline">0</span>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary-fixed/10 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+            <div class="flex flex-col gap-1 relative z-10">
+                <span class="text-on-surface-variant font-medium text-sm">Rata-rata Nilai</span>
+                <span id="avgScore" class="text-3xl md:text-4xl font-bold text-on-surface font-headline">0<span class="text-lg font-medium text-on-surface-variant ml-1">%</span></span>
+                <div class="w-full bg-surface-container-low h-1.5 rounded-full mt-3">
+                    <div id="avgBar" class="bg-primary h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-fixed/20 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+            <div class="flex flex-col gap-1 relative z-10">
+                <span class="text-on-surface-variant font-medium text-sm">Nilai Tertinggi</span>
+                <span id="maxScore" class="text-3xl md:text-4xl font-bold text-on-surface font-headline">0<span class="text-lg font-medium text-on-surface-variant ml-1">%</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-12 gap-4 md:gap-8">
+        <!-- Score Distribution -->
+        <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-6 md:p-8 rounded-xl shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 md:mb-8 gap-4">
+                <div>
+                    <h3 class="text-lg md:text-xl font-bold text-on-surface font-headline">Distribusi Nilai</h3>
+                    <p class="text-sm text-on-surface-variant">Analisis sebaran nilai peserta</p>
+                </div>
+            </div>
+            <div class="h-48 md:h-64 flex items-end gap-2 md:gap-4 relative" id="chartContainer">
+                <!-- Chart bars rendered by JS -->
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
+                    <div class="border-b border-outline w-full"></div>
+                    <div class="border-b border-outline w-full"></div>
+                    <div class="border-b border-outline w-full"></div>
+                    <div class="border-b border-outline w-full"></div>
+                    <div class="border-b border-outline w-full"></div>
+                </div>
+            </div>
+            <div class="flex justify-between mt-4 text-[10px] text-on-surface-variant font-bold uppercase tracking-widest px-2" id="chartLabels">
+                <span>0-20</span><span>21-40</span><span>41-60</span><span>61-80</span><span>81-100</span>
+            </div>
+        </div>
+
+        <!-- Top 3 Leaderboard -->
+        <div class="col-span-12 lg:col-span-4 bg-surface-container-lowest p-6 md:p-8 rounded-xl shadow-sm">
+            <h3 class="text-lg md:text-xl font-bold text-on-surface font-headline mb-6">Peringkat Teratas</h3>
+            <div id="top3Container" class="space-y-4 md:space-y-6">
+                <p class="text-on-surface-variant text-sm text-center py-8">Belum ada data</p>
+            </div>
+        </div>
+
+        <!-- Full Ranking Table -->
+        <div class="col-span-12 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+            <div class="px-4 md:px-8 py-4 md:py-6 border-b border-surface-container-low flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/50 backdrop-blur">
+                <h3 class="text-lg md:text-xl font-bold text-on-surface font-headline">Ranking Peserta</h3>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:flex-none">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+                        <input id="searchInput" class="w-full sm:w-64 pl-9 pr-4 py-2 bg-surface-container-low border-none rounded-md text-xs focus:ring-2 focus:ring-primary" placeholder="Cari nama peserta..."/>
+                    </div>
+                    <button id="exportBtn" class="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-md text-xs font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors" title="Export CSV">
+                        <span class="material-symbols-outlined text-sm">file_download</span>
+                        <span class="hidden sm:inline">Export</span>
+                    </button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left" id="rankingTable">
+                    <thead class="bg-surface-container-low/30">
+                        <tr>
+                            <th class="px-4 md:px-8 py-4 text-[10px] font-black text-on-surface-variant uppercase tracking-widest">Rank</th>
+                            <th class="px-4 md:px-8 py-4 text-[10px] font-black text-on-surface-variant uppercase tracking-widest">Peserta</th>
+                            <th class="px-4 md:px-8 py-4 text-[10px] font-black text-on-surface-variant uppercase tracking-widest hidden sm:table-cell">Sekolah</th>
+                            <th class="px-4 md:px-8 py-4 text-[10px] font-black text-on-surface-variant uppercase tracking-widest hidden md:table-cell">Durasi</th>
+                            <th class="px-4 md:px-8 py-4 text-[10px] font-black text-on-surface-variant uppercase tracking-widest text-right">Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody" class="divide-y divide-surface-container-low">
+                        <tr><td colspan="5" class="text-center py-12 text-on-surface-variant">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Pagination -->
+            <div class="px-4 md:px-8 py-4 md:py-6 bg-surface-container-low/20 flex justify-center">
+                <nav id="pagination" class="flex gap-2">
+                    <!-- Generated by JS -->
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
